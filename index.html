@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LiveChat + AI — Real-Time Messenger</title>
+  <meta name="description" content="Real-time chat with group messaging and an AI-powered bot using Mistral-7B." />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ░░ JOIN SCREEN ░░ -->
+  <div id="join-screen" class="screen active">
+    <div class="join-card">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">LiveChat</span>
+        <span class="ai-badge">✦ AI</span>
+      </div>
+      <h1 class="join-title">Drop in.<br/>Say something.</h1>
+      <p class="join-sub">Real-time chat · Powered by Mistral AI</p>
+      <div class="input-group">
+        <input
+          id="username-input"
+          type="text"
+          placeholder="Pick a username…"
+          maxlength="20"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="join-btn" class="btn-primary">
+          <span>Enter Chat</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p id="join-error" class="error-msg hidden">Please enter a username.</p>
+    </div>
+    <div class="join-bg">
+      <div class="bg-blob b1"></div>
+      <div class="bg-blob b2"></div>
+      <div class="bg-blob b3"></div>
+    </div>
+  </div>
+
+  <!-- ░░ CHAT SCREEN ░░ -->
+  <div id="chat-screen" class="screen">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-dot"></span>
+        <span class="brand-name">LiveChat</span>
+        <span id="connection-badge" class="badge badge--connecting">●&nbsp;Connecting</span>
+      </div>
+
+      <!-- Tab Navigation -->
+      <nav class="tab-nav">
+        <button id="tab-group" class="tab-btn active" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Group Chat
+        </button>
+        <button id="tab-bot" class="tab-btn" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="16" y1="15" x2="16" y2="15"/></svg>
+          AI Bot
+          <span class="tab-ai-badge">✦</span>
+        </button>
+      </nav>
+
+      <!-- Online Users (Group only) -->
+      <div id="sidebar-users" class="sidebar-section">
+        <p class="sidebar-label">Online — <span id="user-count">0</span></p>
+        <ul id="user-list" class="user-list"></ul>
+      </div>
+
+      <!-- Bot Info (Bot tab only) -->
+      <div id="sidebar-bot" class="sidebar-section sidebar-bot-info hidden">
+        <div class="bot-avatar-wrap">
+          <div class="bot-avatar">🤖</div>
+          <div class="bot-status-dot"></div>
+        </div>
+        <p class="bot-name">Mistral AI</p>
+        <p class="bot-desc">Powered by Mistral‑7B‑Instruct via Hugging Face</p>
+        <button id="clear-bot-btn" class="btn-clear-bot">🗑 Clear History</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="leave-btn" class="btn-leave">Leave Room</button>
+      </div>
+    </aside>
+
+    <!-- ── GROUP CHAT PANEL ── -->
+    <main id="panel-group" class="chat-main panel active">
+      <div class="chat-topbar">
+        <div class="chat-room-info">
+          <span class="room-icon">🌐</span>
+          <span class="room-name">General</span>
+        </div>
+        <div id="typing-indicator" class="typing-indicator hidden"></div>
+      </div>
+
+      <div id="messages" class="messages-container">
+        <div class="empty-state">
+          <span class="empty-icon">💬</span>
+          <p>No messages yet. Be the first!</p>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            placeholder="Type a message…"
+            maxlength="500"
+            rows="1"
+            autocomplete="off"
+            spellcheck="true"
+          ></textarea>
+          <button id="send-btn" class="btn-send" aria-label="Send message">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <p class="char-count"><span id="char-remaining">500</span> chars left</p>
+      </div>
+    </main>
+
+    <!-- ── AI BOT PANEL ── -->
+    <main id="panel-bot" class="chat-main panel bot-panel">
+      <div class="chat-topbar bot-topbar">
+        <div class="chat-room-info">
+          <div class="bot-topbar-avatar">🤖</div>
+          <div>
+            <span class="room-name">Mistral AI</span>
+            <span class="bot-model-tag">mistral-7b-instruct</span>
+          </div>
+        </div>
+        <div id="bot-thinking-indicator" class="bot-thinking hidden">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="thinking-label">Thinking…</span>
+        </div>
+      </div>
+
+      <div id="bot-messages" class="messages-container">
+        <div class="bot-welcome">
+          <div class="bot-welcome-icon">🤖</div>
+          <h2 class="bot-welcome-title">Hello! I'm Mistral AI</h2>
+          <p class="bot-welcome-sub">Ask me anything — code, ideas, explanations, or just have a chat. I remember context within our conversation.</p>
+          <div class="bot-suggestions">
+            <button class="suggestion-chip" data-text="Explain what Socket.IO does in simple terms">Explain Socket.IO</button>
+            <button class="suggestion-chip" data-text="Write a short JavaScript function to debounce input">Debounce function</button>
+            <button class="suggestion-chip" data-text="What are the best practices for Node.js APIs?">Node.js best practices</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area bot-input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="bot-input"
+            placeholder="Ask the AI anything…"
+            maxlength="1000"
+            rows="1"
+            autocomplete="off"
+            spellcheck="true"
+          ></textarea>
+          <button id="bot-send-btn" class="btn-send btn-send-ai" aria-label="Send to AI">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <p class="char-count bot-char"><span id="bot-char-remaining">1000</span> chars left</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
